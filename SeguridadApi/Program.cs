@@ -1,10 +1,22 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using SeguridadApi.Data;
+using SeguridadApi.Models;
+
 var builder = WebApplication.CreateBuilder(args);
+
+
+//registrar controladores
+builder.Services.AddControllers();
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+;
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<SeguridadDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("ConexionSQL"))) ;
+//registrar el hash
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
 var app = builder.Build();
 
