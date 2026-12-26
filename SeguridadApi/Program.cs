@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using SeguridadApi.Data;
 using SeguridadApi.Models;
+using SeguridadApi.Interfaces;
+using SeguridadApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +19,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<SeguridadDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("ConexionSQL"))) ;
 //registrar el hash
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
-
+builder.Services.AddScoped<IAuthService,AuthService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
