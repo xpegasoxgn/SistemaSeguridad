@@ -51,7 +51,7 @@ namespace SeguridadApi.Services
                 Activo = true,
                 FechaRegistro = DateTime.UtcNow
             };
-            //5 generar has de contraseñas
+            //5 generar hash de contraseñas
             usuario.PasswordHash = _passwordHasher.HashPassword(usuario, solicitud.Contraseña);
             //6 iniciar transacción
             await using var transaction = await _context.Database.BeginTransactionAsync();
