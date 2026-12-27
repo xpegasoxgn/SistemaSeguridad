@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SeguridadApi.DTOs;
 using SeguridadApi.Services;
 using SeguridadApi.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SeguridadApi.Controllers
 {
@@ -16,6 +17,7 @@ namespace SeguridadApi.Controllers
         {
             _authService = authService;
         }
+        [Authorize(Roles ="ADMINISTRADOR")]
         [HttpPost("registro")]
         public async Task<IActionResult> Registrar([FromBody] RegistroUsuarioDTO solicitud)
         {
@@ -29,7 +31,7 @@ namespace SeguridadApi.Controllers
                 return BadRequest(new { mensaje = ex.Message });
             }
         }
-
+        [AllowAnonymous]
         [HttpPost("login")]
         public async Task<IActionResult> login([FromBody] LoginDTO solicitud)
         {
@@ -38,15 +40,7 @@ namespace SeguridadApi.Controllers
             {
                 return Unauthorized(new { mensaje = "usuario o contraseña invalido revise nuevamente" });
             }
-            return Ok(new
-            {
-                mensaje="autenticacion exitosa!!!",
-                resultado.IdUsuario,
-                resultado.Nombre,
-                resultado.NombreUsuario,
-                resultado.Roles,
-
-            });
+            return Ok(resultado);
         }
 
     }

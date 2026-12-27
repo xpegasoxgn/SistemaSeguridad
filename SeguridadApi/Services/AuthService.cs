@@ -13,11 +13,13 @@ namespace SeguridadApi.Services
     {
         private readonly SeguridadDbContext _context;
         private readonly IPasswordHasher<Usuario> _passwordHasher;
+        private readonly IJwtService _jwtService;
 
-        public AuthService(SeguridadDbContext context, IPasswordHasher<Usuario> passwordHasher)
+        public AuthService(SeguridadDbContext context, IPasswordHasher<Usuario> passwordHasher, IJwtService jwtService)
         {
             _context = context;
             _passwordHasher = passwordHasher;
+            _jwtService = jwtService;
         }
         public async Task<int> RegistrarAsync(RegistroUsuarioDTO solicitud)
         {
@@ -106,6 +108,10 @@ namespace SeguridadApi.Services
                 select r.Nombre
 
                 ).ToListAsync();
+
+            //3.1 
+            var jwt = _jwtService.GenerarToken(usuario, roles);
+
             //4 contruir respuesta
 
             return new LoginResponseDTO
@@ -113,7 +119,11 @@ namespace SeguridadApi.Services
                 IdUsuario = usuario.IdUsuario,
                 Nombre = usuario.Nombre,
                 NombreUsuario = usuario.NombreUsuario,
-                Roles = roles
+
+                Roles = roles,
+                Token = jwt.Token,
+                FechaExpiracion = jwt.FechaExpiracion
+
             };
 
 
