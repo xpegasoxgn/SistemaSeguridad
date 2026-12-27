@@ -29,5 +29,25 @@ namespace SeguridadApi.Controllers
                 return BadRequest(new { mensaje = ex.Message });
             }
         }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> login([FromBody] LoginDTO solicitud)
+        {
+            var resultado = await _authService.LoginAsync(solicitud);
+            if (resultado == null)
+            {
+                return Unauthorized(new { mensaje = "usuario o contraseña invalido revise nuevamente" });
+            }
+            return Ok(new
+            {
+                mensaje="autenticacion exitosa!!!",
+                resultado.IdUsuario,
+                resultado.Nombre,
+                resultado.NombreUsuario,
+                resultado.Roles,
+
+            });
+        }
+
     }
 }

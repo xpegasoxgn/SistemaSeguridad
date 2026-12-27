@@ -81,7 +81,50 @@ namespace SeguridadApi.Services
 
         }
 
-        
+        public async Task<LoginResponseDTO?> LoginAsync(LoginDTO solicitud)
+        {
+            // 1 buscar el usuario
+            var usuario = await _context.Set<Usuario>().FirstOrDefaultAsync(u => u.NombreUsuario == solicitud.NombreUsuario.Trim() && u.Activo);
+
+            if (usuario == null)
+            {
+                return null;
+            }
+            //2 verificar la contraseña
+            var resultado = _passwordHasher.VerifyHashedPassword(usuario, usuario.PasswordHash, solicitud.contraseña);
+            if (resultado == PasswordVerificationResult.Failed)
+            {
+                return null;
+            }
+            //3 obtener los roles del usuario
+            var roles = await (
+                from ur in _context.Set<UsuarioRol>()
+                join r in _context.Set<Rol>()
+                on ur.IdRol equals r.IdRol
+                where ur.IdUsuario==usuario.IdUsuario
+                && r.Activo
+                select r.Nombre
+
+                ).ToListAsync();
+            //4 contruir respuesta
+
+            return new LoginResponseDTO
+            {
+                IdUsuario = usuario.IdUsuario,
+                Nombre = usuario.Nombre,
+                NombreUsuario = usuario.NombreUsuario,
+                Roles = roles
+            };
+
+
+
+
+
+
+
+        }
+
+
 
     }
 }
